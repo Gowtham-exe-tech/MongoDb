@@ -1,9 +1,11 @@
 import { MongoClient } from "mongodb";
 import dotenv from "dotenv";
+
 dotenv.config();
 // kept outside the functions so every script reuses one client
 let client = null;
 let db = null;
+
 // picks the uri from DB_ENV (local or atlas)
 function getConnectionUri() {
   const dbEnv = process.env.DB_ENV || "local";
@@ -14,6 +16,7 @@ function getConnectionUri() {
   if (dbEnv === "local") return process.env.MONGODB_LOCAL_URI || "mongodb://127.0.0.1:27017";
   throw new Error(`DB_ENV must be "local" or "atlas", got "${dbEnv}"`);
 }
+
 export async function connectDB() {
   // already connected so give back the same db
   if (db) return db;
@@ -35,6 +38,7 @@ export async function connectDB() {
   console.log(`Connected to ${process.env.DB_ENV || "local"} database "${dbName}"`);
   return db;
 }
+
 export async function closeDB() {
   if (client) {
     await client.close();

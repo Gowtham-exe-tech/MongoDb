@@ -5,7 +5,6 @@ Node.js (ES Modules) + native MongoDB driver. Local MongoDB or Atlas, nested doc
 ## Run order (Windows PowerShell)
 ```powershell
 npm install
-copy .env.example .env          # already done in this zip
 Get-Service MongoDB             # local: should be Running (Start-Service MongoDB if not)
 npm run test:connection
 npm run seed                    # safe to re-run, uses upserts
@@ -23,12 +22,16 @@ In `.env` set `DB_ENV=atlas` and `MONGODB_ATLAS_URI=mongodb+srv://user:password@
 
 ## Notes
 - seed: `bulkWrite` sends many operations in one round trip. `updateOne` with `upsert: true` updates the document if the filter matches, inserts it if not. Stable keys (`customerCode`, `orderNumber`) make re-running safe. Seeding never deletes anything, because wiping data by default is dangerous on a real database. Re-seeding also resets whatever `crud` changed.
+
 - Reporting month for revenue = order `createdAt` (UTC).
 - Category revenue is net: price x quantity x (1 - discount/100).
+
 - Regional sales uses the shipping address snapshot stored on the order. A `$lookup` into `users.addresses` would repeat an order once per address.
+
 - `$facet` runs several sub pipelines on one input in a single command, good for dashboards.
 - Indexes: `unique` blocks duplicates, compound indexes follow the query's equality-then-sort/range order, multikey indexes are made automatically on array fields (a compound index may include only one array field). Each index costs storage and slows writes, so check with `explain` that it is really used.
 - explain: COLLSCAN = read every document, IXSCAN = walk an index, FETCH = load documents found via the index. `totalDocsExamined` far above `nReturned` means wasted work. An index can still be slow if it is not selective (e.g. matches most of the collection) or if a sort still needs memory.
+
 - benchmark: times are client observed (network + driver + server). Median ignores outliers, one run proves nothing, Atlas adds network latency, and 500 orders cannot show production scale.
 - failure: `serverSelectionTimeoutMS` is how long the driver searches for an available server before throwing. In production catch it, log it, return a clean 503 or retry with backoff, and never let the app hang.
 

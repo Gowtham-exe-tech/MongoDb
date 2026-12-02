@@ -9,11 +9,23 @@ export async function measureAsync(taskFunction) {
 export function calculateStats(durations) {
   const sorted = [...durations].sort((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
-  const median = sorted.length % 2 === 0 ? (sorted[middle - 1] + sorted[middle]) / 2 : sorted[middle];
-  return { runs: sorted.length, medianMs: median, minMs: sorted[0], maxMs: sorted[sorted.length - 1] };
+  const median =
+    sorted.length % 2 === 0
+      ? (sorted[middle - 1] + sorted[middle]) / 2
+      : sorted[middle];
+  return {
+    runs: sorted.length,
+    medianMs: median,
+    minMs: sorted[0],
+    maxMs: sorted[sorted.length - 1],
+  };
 }
 // first run is a warm up (connection, cache) and is not counted
-export async function runBenchmark(name, taskFunction, { runs = 10, beforeEach, afterEach } = {}) {
+export async function runBenchmark(
+  name,
+  taskFunction,
+  { runs = 10, beforeEach, afterEach } = {},
+) {
   const durations = [];
   for (let i = 0; i <= runs; i++) {
     if (beforeEach) await beforeEach();
@@ -24,5 +36,13 @@ export async function runBenchmark(name, taskFunction, { runs = 10, beforeEach, 
   return { name, ...calculateStats(durations) };
 }
 export function printBenchmarkTable(results) {
-  console.table(results.map((result) => ({ test: result.name, runs: result.runs, "median (ms)": result.medianMs.toFixed(2), "min (ms)": result.minMs.toFixed(2), "max (ms)": result.maxMs.toFixed(2) })));
+  console.table(
+    results.map((result) => ({
+      test: result.name,
+      runs: result.runs,
+      "median (ms)": result.medianMs.toFixed(2),
+      "min (ms)": result.minMs.toFixed(2),
+      "max (ms)": result.maxMs.toFixed(2),
+    })),
+  );
 }
