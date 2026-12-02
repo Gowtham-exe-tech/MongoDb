@@ -1,0 +1,19 @@
+{
+  "name": "shopsphere-mongodb-poc",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test:connection": "node src/scripts/testConnection.js",
+    "seed": "node src/scripts/seed.js",
+    "crud": "node src/scripts/crud.js",
+    "indexes": "node src/scripts/createIndexes.js",
+    "queries": "node src/scripts/runQueries.js",
+    "benchmark": "node src/scripts/benchmark.js",
+    "explain": "node src/scripts/explainQueries.js",
+    "failure": "node src/scripts/simulateFailure.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "mongodb": "^6.8.0"
+  }
+}
