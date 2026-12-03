@@ -10,6 +10,7 @@ function collectStages(stage, names = []) {
     stage.inputStages.forEach((child) => collectStages(child, names));
   return names;
 }
+
 async function runExplain(collection, filter, sort, hint) {
   let cursor = collection.find(filter);
   if (sort) cursor = cursor.sort(sort);
@@ -27,6 +28,7 @@ async function runExplain(collection, filter, sort, hint) {
     nReturned: stats.nReturned,
   };
 }
+
 const tests = [
   {
     label: "Users in Erode (multikey on addresses.city)",
@@ -55,6 +57,7 @@ const tests = [
     filter: { "payment.status": "paid", "pricing.total": { $gt: 5000 } },
   },
 ];
+
 async function explainQueries() {
   try {
     const db = await connectDB();
@@ -79,4 +82,5 @@ async function explainQueries() {
     await closeDB();
   }
 }
+
 explainQueries();

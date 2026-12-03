@@ -1,5 +1,6 @@
 import { connectDB, closeDB } from "../config/database.js";
 import { generateUsers, generateOrders } from "../data/generateData.js";
+
 // upsert = update if the stable key exists, insert if it does not
 function buildUpsertOps(documents, keyField) {
   return documents.map((document) => ({
@@ -19,6 +20,7 @@ async function seed() {
     const userResult = await db
       .collection("users")
       .bulkWrite(buildUpsertOps(users, "customerCode"), { ordered: false });
+
     const orderResult = await db
       .collection("orders")
       .bulkWrite(buildUpsertOps(orders, "orderNumber"), { ordered: false });

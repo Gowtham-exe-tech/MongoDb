@@ -1293,3 +1293,24 @@ When a connection does not work, check one layer at a time.
 - Is the connection established before collection operations run?
 - Is the client reused rather than recreated for every operation?
 - Is the error being logged without exposing secrets?
+
+
+Embedding & referencing:
+
+Embedding stores related data inside a single MongoDB document as nested objects or arrays, while referencing stores related data in separate collections and links them using IDs.
+
+Embedding (Nested Documents)
+
+Embedding keeps related data together in one document. It acts like denormalization in SQL.
+• How it works: Child data sits directly inside a parent document (for example, a customer document containing an array of delivery addresses).
+• Pros: Fetches all data in a single read, supports atomic writes on the whole document, and improves read performance.
+• Cons: Can duplicate data and hit MongoDB's 16 MB document size limit if arrays grow too large.
+• Best for: One-to-one or bounded one-to-many data that you read and update together. For example, a Coimbatore retail shop storing a customer's home and office addresses inside the customer document.
+
+Referencing (Normalized Links)
+
+Referencing separates related entities into different collections and connects them with a reference field, typically an ObjectId. It resembles foreign keys in relational databases.
+• How it works: One document stores the _id of another document (for example, an orders document storing a customer_id). Queries use multiple reads or the $lookup aggregation stage to join data.
+• Pros: Avoids data duplication, bypasses the 16 MB single-document limit, and lets entities evolve or update independently.
+• Cons: Requires extra queries or $lookup joins, and MongoDB does not automatically enforce foreign-key constraints.
+• Best for: Many-to-many relationships, unbounded lists, or data accessed independently. For example, a local food delivery app storing orders in their own collection and referencing each customer_id because order history can grow without limit.

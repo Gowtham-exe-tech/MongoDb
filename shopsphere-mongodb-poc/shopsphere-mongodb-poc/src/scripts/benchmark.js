@@ -2,6 +2,8 @@ import { connectDB, closeDB } from "../config/database.js";
 import { generateUsers } from "../data/generateData.js";
 import { runBenchmark, printBenchmarkTable } from "../utils/performance.js";
 import { getMonthlyRevenuePipeline } from "../queries/analyticsQueries.js";
+
+
 // benchmark users get their own prefix so cleanup never touches real data
 function buildBenchmarkUsers() {
   return generateUsers(50).map((user, index) => ({

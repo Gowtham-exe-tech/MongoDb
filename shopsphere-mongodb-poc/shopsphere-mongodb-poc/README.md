@@ -2,7 +2,7 @@
 
 Node.js (ES Modules) + native MongoDB driver. Local MongoDB or Atlas, nested documents, CRUD, aggregation, indexes, explain, benchmark, failure handling.
 
-## Run order (Windows PowerShell)
+## To check 
 ```powershell
 npm install
 Get-Service MongoDB             # local: should be Running (Start-Service MongoDB if not)
