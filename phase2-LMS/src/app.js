@@ -1,33 +1,41 @@
 import express from "express";
-import connectDatabase from "./config/database.js";
+import cors from "cors";
+import { config } from "./config/env.js";
+import { connectDatabase } from "./config/database.js";
+import courseRoutes from "./routes/courseRoutes.js";
+import lessonRoutes from "./routes/lessonRoutes.js";
+import enrollmentRoutes from "./routes/enrollmentRoutes.js";
+import analyticsRoutes from "./routes/analyticsRoutes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
-app.use(express.json());
+app.use(cors());
+app.use(express.json({ limit: "2mb" }));
 
-app.get("/health", (req,res) => {
-    res.status(200).json({
-        success: true,
-        message: "App is running",
-        environment: process.env.DB_ENV
-    });
+app.get("/health", (req, res) => {
+  res.json({ success: true, environment: config.dbEnv, message: "LMS API is running." });
 });
 
-const startServer = async () => {
-    try {
-        await connectDatabase();
+app.use("/api/courses", courseRoutes);
+app.use("/api/lessons", lessonRoutes);
+app.use("/api/enrollments", enrollmentRoutes);
+app.use("/api/analytics", analyticsRoutes);
 
-        const PORT  = process.env.Port || 5000;
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: "Route not found." });
+});
 
-        app.listen(PORT, () => {
-            console.log(`Server is running at port ${PORT}`);
-        });
-    
-    }catch(error) {
-        console.error(`Application startup failed`);
-        process.exit(1);
-    }
+app.use(errorHandler);
 
-};
-
-startServer();
+// Start listening only after MongoDB is connected.
+connectDatabase()
+  .then(() => {
+    app.listen(config.port, () => {
+      console.log(`Server running at http://localhost:${config.port}`);
+    });
+  })
+  .catch(error => {
+    console.error("Failed to start application:", error.message);
+    process.exit(1);
+  });
