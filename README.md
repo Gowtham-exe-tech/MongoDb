@@ -1314,3 +1314,129 @@ Referencing separates related entities into different collections and connects t
 • Pros: Avoids data duplication, bypasses the 16 MB single-document limit, and lets entities evolve or update independently.
 • Cons: Requires extra queries or $lookup joins, and MongoDB does not automatically enforce foreign-key constraints.
 • Best for: Many-to-many relationships, unbounded lists, or data accessed independently. For example, a local food delivery app storing orders in their own collection and referencing each customer_id because order history can grow without limit.
+
+
+# switch between local and cloud
+
+depends on environment variable, runtime URI Selection, Mongoose.createConnection()
+
+.env holds two distinct conenction strings points to same logical database.
+
+runtime branching selects thw target uri.
+```js
+const uri =
+    environment === "local"
+        ? process.env.LOCAL_MONGO_URI
+        : process.env.ATLAS_MONGO_URI;
+```
+Difference in mongoose.connect() which attaches to single global default connection and mongoose.createConnection(uir, options) creates and returns an isolated connection object for that specific URI.
+
+parameters: serverSelectionTimeotMS - time taken to select available serverhow the  
+
+## On shell lms_phase2_local
+
+To create unique index:
+
+db.users.createIndex(
+  {email:1},
+  {unique: true}
+)
+
+- createIndex(): create an index collection
+- email:1 : ascending index on email field
+- unique : prevents two documents have same email
+
+To check the indexs: db.users.getIndexes()
+
+**Referenced Collection**
+
+create collection: db.createCollection("lesson")
+
+Insert lesson documents
+
+So keeping the "lesson" separate collection so multiple courses can reference the same lesson if needed, avaoids duplicate entire lesson document.
+
+### 1.create user:
+
+db.users.insertOne({
+    name: {
+        firstName: "Karthik",
+        middleName: "",
+        lastName: "Raj"
+    },
+    email: "karthik.raj@example.com",
+    passwordHash: "demo_hash_for_crud_testing",
+    role: "student",
+    accountStatus: "active",
+    isEmailVerified: false,
+    skills: [
+        {
+            name: "JavaScript",
+            level: "beginner",
+            yearsOfExperience: 0
+        },
+        {
+            name: "MongoDB",
+            level: "beginner",
+            yearsOfExperience: 0
+        }
+    ],
+    createdAt: new Date(),
+    updatedAt: new Date()
+})
+
+### 2.Read the user:
+
+db.users.findOne({email: "karthik.raj@example.com"})
+
+db.users.find({role:"student"})
+
+- read only selected fields:
+
+db.users.find(
+  {role:"student"},
+  {
+    "name.firstname":1,
+    email:1,
+    role:1,
+    _id:0
+  }
+)
+
+* the second argument is the projection in the find(filter, projection.)
+
+### update the user
+
+- changing the user's role:
+
+db.users.updateOne({
+  email:"karthik.raj@example.com"
+  },
+  {
+    $set:{
+      role: "instructor",
+      updatedAt: new Date()
+    }
+  }
+)
+
+- add new skill without replacing existing akills
+
+db.users.updateOne(
+  {email:"karthik.raj@example.com"},
+  {
+    $push:{
+      skills:{
+        name:"node.js",
+        level:"intermediate",
+        yearsOfExperience:1
+      }
+    },
+    $set:{
+      updatedAt: new Date()
+    }
+  }
+)
+
+### Delete user
+
